@@ -1,90 +1,65 @@
-/*
- * Copyright (c) 2023-25 Zendalona
- * This software is licensed under the GPL-3.0 License.
- * See the LICENSE file in the root directory for more information.
- */
-
 import { tileLayerGeographical, tileLayerPolitical } from '../components/tile-layer.js';
 import { cancelShowPlaceDetails, geoLayer } from '../services/fetch-place.js';
 import { onSubmitonMainSearchBar } from '../components/Search/search.js';
-import { detailsCloseButton } from '../utils/dom-elements.js';
+import { getDetailsCloseButton } from '../utils/dom-elements.js';
 import { fetchCurrentLocation } from '../services/current-location.js';
 import { closeSearchResultsOnClickOutside } from '../utils/general-events.js';
 import { closeSound } from '../utils/sounds.js';
 import { map } from '../components/map.js';
 
-
-
-let layersBtn = document.getElementById('layers-btn'); //gets the layers button element
-let layersDropdown = document.getElementById('layers-dropdown'); //gets the layers dropdown element
-
-let geographicalLayerBtn = document.getElementById("geographical-layer"); //gets the geographical layer button element
-let politicalLayerBtn = document.getElementById("political-layer"); //gets the political layer button element
-
-let locationArrow = document
-  .getElementById('controls-box')
-  .querySelector('.fa-location-arrow');
-let plusIcon = document
-  .getElementById('controls-box')
-  .querySelector('.fa-plus');
-let minusIcon = document
-  .getElementById('controls-box')
-  .querySelector('.fa-minus');
-
-
-
 export function addListenerstoUI(){
-  
-layersBtn.addEventListener('click', function () {
-  layersDropdown.style.display =
-    layersDropdown.style.display === 'block' ? 'none' : 'block';
-});
+  let layersBtn = document.getElementById('layers-btn');
+  let layersDropdown = document.getElementById('layers-dropdown');
+  let geographicalLayerBtn = document.getElementById("geographical-layer");
+  let politicalLayerBtn = document.getElementById("political-layer");
+  let locationArrow = document.getElementById('controls-box')?.querySelector('.fa-location-arrow');
+  let plusIcon = document.getElementById('controls-box')?.querySelector('.fa-plus');
+  let minusIcon = document.getElementById('controls-box')?.querySelector('.fa-minus');
 
-locationArrow.addEventListener('click', fetchCurrentLocation);
+  layersBtn.addEventListener('click', function () {
+    layersDropdown.style.display =
+      layersDropdown.style.display === 'block' ? 'none' : 'block';
+  });
 
-plusIcon.addEventListener('click', function () {
-  map.zoomIn();
-});
+  locationArrow.addEventListener('click', fetchCurrentLocation);
 
-minusIcon.addEventListener('click', function () {
-  map.zoomOut();
-});
+  plusIcon.addEventListener('click', function () {
+    map.zoomIn();
+  });
 
-document.getElementById('search-input').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
+  minusIcon.addEventListener('click', function () {
+    map.zoomOut();
+  });
+
+  document.getElementById('search-input').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      onSubmitonMainSearchBar();
+    }
+  });
+  document.getElementById('searchbutton').addEventListener('click', function () {
     onSubmitonMainSearchBar();
-  }
-});
-document.getElementById('searchbutton').addEventListener('click', function (e) {
-  onSubmitonMainSearchBar();
-});
-document.addEventListener('click', closeSearchResultsOnClickOutside);
+  });
+  document.addEventListener('click', closeSearchResultsOnClickOutside);
 
-
-detailsCloseButton.addEventListener('click', function () {
-  closeSound.play()
-  document.getElementById("searchdetails").style.display = "none";
-  if (geoLayer != null) {
-    geoLayer.remove();
-  }
-  marker.clearGeoJson();
-  cancelShowPlaceDetails()
-})
-
-
-
+  getDetailsCloseButton()?.addEventListener('click', function () {
+    closeSound.play()
+    document.getElementById("searchdetails").style.display = "none";
+    if (geoLayer != null) {
+      geoLayer.remove();
+    }
+    marker.clearGeoJson();
+    cancelShowPlaceDetails()
+  })
 
   geographicalLayerBtn.addEventListener("click", function () {
-    // Add your logic to switch to the geographical layer
-    layersDropdown.style.display = "none"; // Hide dropdown
+    layersDropdown.style.display = "none";
     tileLayerPolitical.remove();
     tileLayerGeographical.addTo(map);
     notifySreenReader("Switched to geograhical map");
   });
-  // Event listener for political layer
+
   politicalLayerBtn.addEventListener("click", function () {
-    // Add your logic to switch to the political layer
-    layersDropdown.style.display = "none"; // Hide dropdown
+    layersDropdown.style.display = "none";
     tileLayerGeographical.remove();
     tileLayerPolitical.addTo(map);
     notifySreenReader("Switched to political map");

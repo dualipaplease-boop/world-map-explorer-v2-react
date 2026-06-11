@@ -1,17 +1,23 @@
-﻿/* 
- * Copyright (c) 2023-25 Zendalona
- * This software is licensed under the GPL-3.0 License.
- * See the LICENSE file in the root directory for more information.
-  */
+﻿export function getSearchResults() {
+  return document.getElementById("search-results");
+}
 
+export function getDetalisElement() {
+  return document.getElementById("detalisElement");
+}
 
-export let searchResults = document.getElementById("search-results");
-export let detalisElement = document.getElementById("detalisElement")
-export let input = document.getElementById("search-input")
-export let distanceIcon = document.getElementById("trigger-icon")
-export let distanceBox = document.getElementById("box");
+export function getInput() {
+  return document.getElementById("search-input");
+}
 
-export let ser = document.querySelector(".box-input")
-export let detailsCloseButton=document.getElementById("closeBtnD")
+export function getDistanceIcon() {
+  return document.getElementById("trigger-icon");
+}
 
-  
+export function getDistanceBox() {
+  return document.getElementById("box");
+}
+
+export function getDetailsCloseButton() {
+  return document.getElementById("closeBtnD");
+}

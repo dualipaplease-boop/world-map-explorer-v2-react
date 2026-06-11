@@ -12,7 +12,7 @@ export function tosqKMorMeter(num) {
   return sqKm > 10 ? `${Math.round(sqKm)} square kilometers` : `${sqKm.toFixed(2)} square kilometers`;
 }
 
-export const geocodingAPI = "https://nominatim.geocoding.ai";
+export const geocodingAPI = "https://nominatim.openstreetmap.org";
 export const headerofNominatim = {
   referrerPolicy: "strict-origin-when-cross-origin",
   headers: {

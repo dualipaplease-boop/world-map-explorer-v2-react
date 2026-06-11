@@ -3,14 +3,14 @@
  * This software is licensed under the GPL-3.0 License.
  * See the LICENSE file in the root directory for more information.
   */
-import { detalisElement } from '../utils/dom-elements.js';
+import { getDetalisElement } from '../utils/dom-elements.js';
 import { notifyLoading, notifySreenReader } from '../utils/accessibility.js';
 import { isInindiaKashmir } from "../services/nominatim.js";
 import { fetchDetails } from '../components/Search/place-details.js';
 import { removeResults } from '../services/do-search.js';
 import { successSound } from '../utils/sounds.js';
 import { geocodingAPI, headerofNominatim } from '../utils/to-km-or-meter.js';
-import { IndiaFull, kasmir } from '../services/fetch-india.js';
+import { getIndiaFullCached, getKasmirCached } from '../services/fetch-india.js';
 import { map } from '../components/map.js';
 
 export var geoLayer;//for storing geojson layer other than boundary(like points and lines)
@@ -34,8 +34,9 @@ export async function showPlaceDetails(result) {
   SearchID++; // Increment the search ID
   let currentSearch = SearchID; // Store the current search ID
   removeResults();
-  detalisElement.parentElement.style.display = 'block';
-  detalisElement.innerHTML =
+  const de = getDetalisElement();
+  de.parentElement.style.display = 'block';
+  de.innerHTML =
     '<h2 style="padding:50px; text-align: center; justify-content: center; align-items: center;"><i class="fas fa-circle-notch fa-spin"></i></h2>';
   Loadinginterval && clearInterval(Loadinginterval); // Clear the loading interval if needed
   Loadinginterval = setInterval(notifyLoading, 2000); // Loading indication
@@ -65,12 +66,12 @@ export async function showPlaceDetails(result) {
 
     if(!cancelFetch && currentSearch === SearchID){
       if (await isInindiaKashmir(marker, result)) {
-        detalisElement.innerHTML = 'No data found for this region';
+        getDetalisElement().innerHTML = 'No data found for this region';
       } else {
-        detalisElement.innerHTML = data;
+        getDetalisElement().innerHTML = data;
       }
   
-      detalisElement.focus();
+      getDetalisElement().focus();
     }else{
       cancelFetch = false;
     }
@@ -79,8 +80,8 @@ export async function showPlaceDetails(result) {
     clearInterval(Loadinginterval); // Ensure the loading interval is cleared
     console.error(error);
     if(!cancelFetch && currentSearch === SearchID){
-      detalisElement.innerHTML = 'Something went wrong';
-      detalisElement.focus();
+      getDetalisElement().innerHTML = 'Something went wrong';
+      getDetalisElement().focus();
     }else{
       cancelFetch = false;
     }
@@ -108,12 +109,13 @@ async function geoJSON(type, id) {
 
   result = osmtogeojson(result); //converting JSON to geoJSON
   if (result.features[0].properties.name === 'India') {
-    result = IndiaFull;
+    result = await getIndiaFullCached();
   }
+  const kasmirData = await getKasmirCached();
   osmIds.forEach((value) => {
     // deduct kashmir parts from china and pak
     if (value == id) {
-      result = turf.difference(result.features[0], kasmir.features[0]);
+      result = turf.difference(result.features[0], kasmirData.features[0]);
     }
   });
   let centre; // = turf.centerOfMass(result);

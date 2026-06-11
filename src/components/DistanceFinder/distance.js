@@ -11,7 +11,7 @@ import { toKMorMeter } from "../../utils/to-km-or-meter.js";
 import { closeSound } from "../../utils/sounds.js";
 import { FOSSGISValhallaEngine } from "./FOSSGISValhallaEngine.js";
 
-import { detailsCloseButton, detalisElement, distanceBox, distanceIcon } from "../../utils/dom-elements.js";
+import { getDetailsCloseButton, getDetalisElement, getDistanceBox, getDistanceIcon } from "../../utils/dom-elements.js";
 import { successSound } from "../../utils/sounds.js";
 import { adjustablePointer } from "../Marker/adjustable-pointer.js";
 import Marker from "../Marker/marker.js";
@@ -19,12 +19,9 @@ import { notifySreenReader } from "../../utils/accessibility.js";
 
 // Tracks the currently focused input element (starting or destination location)
 let activeInputElement = null;
-// Button to trigger distance calculation
-const findDistanceButton = document.getElementById("find");
-// Element for user input of the starting location
-let startingLocationElement = document.getElementById("beginning");  
-// Element for user input of the destination location
-let destinationLocationElement = document.getElementById("destination");
+function getFindButton() { return document.getElementById("find"); }
+function getStartingInput() { return document.getElementById("beginning"); }
+function getDestInput() { return document.getElementById("destination"); }
 // Coordinates for the destination
 let destinationCoordinates;
 // Coordinates for the starting location
@@ -51,9 +48,9 @@ const setupSearchEventListeners = (inputElement, buttonId, searchHandler) => {
  */
 export const initialize_DistanceFinder_EventListeners = () => {
   // Opens the distance box and cleans up previous actions
-  distanceIcon.addEventListener("click", () => {
-    distanceBox.style.display = "block";
-    if(detalisElement.parentElement.style.display == 'block') detailsCloseButton.click(); // close search details box
+  getDistanceIcon().addEventListener("click", () => {
+    getDistanceBox().style.display = "block";
+    if(getDetalisElement().parentElement.style.display == 'block') getDetailsCloseButton().click(); // close search details box
     if (adjustablePointer) {
       marker = new Marker(adjustablePointer.primaryMarker.getLatLng()).addTo(map); // Creates a new marker on the map
       adjustablePointer.remove(); // Removes any active pointer on the map
@@ -62,11 +59,11 @@ export const initialize_DistanceFinder_EventListeners = () => {
   });
 
   // Sets up event listeners for searching starting and destination locations
-  setupSearchEventListeners(startingLocationElement, "b-searchbutton", handleStartingLocationSearch);
-  setupSearchEventListeners(destinationLocationElement, "d-searchbutton", handleDestinationSearch);
+  setupSearchEventListeners(getStartingInput(), "b-searchbutton", handleStartingLocationSearch);
+  setupSearchEventListeners(getDestInput(), "d-searchbutton", handleDestinationSearch);
 
   // Tracks the currently focused input element for starting or destination location
-  [startingLocationElement, destinationLocationElement].forEach((inputElement) => {
+  [getStartingInput(), getDestInput()].forEach((inputElement) => {
     inputElement.addEventListener("focus", () => {
       activeInputElement = document.activeElement;
 
@@ -100,7 +97,7 @@ export const initialize_DistanceFinder_EventListeners = () => {
   document.getElementById("closeBtn")?.addEventListener("click", closeDistanceFinder);
 
   // Adds a keyboard shortcut to trigger the "select from map" action
-  distanceBox.addEventListener("keydown", (event) => {
+  getDistanceBox().addEventListener("keydown", (event) => {
     if (event.altKey && event.key === "l") {
       event.preventDefault();
       document.getElementById("fromMap")?.click(); // Simulates clicking the "fromMap" button
@@ -108,19 +105,19 @@ export const initialize_DistanceFinder_EventListeners = () => {
   });
 
   // Triggers distance calculation when the "find" button is clicked
-  findDistanceButton.addEventListener("click", calculateDistance.bind(findDistanceButton));
+  getFindButton().addEventListener("click", calculateDistance.bind(getFindButton()));
 };
 
 
 // Function to handle search and selection of the starting location
 export function handleStartingLocationSearch() {
-    performSearch(startingLocationElement, [])
+    performSearch(getStartingInput(), [])
         .then((result) => {
             startingCoordinates = {
                 lat: parseFloat(result.lat),
                 lon: parseFloat(result.lon),
             };
-            startingLocationElement.value = result.name;
+            getStartingInput().value = result.name;
             document.getElementById("search-results")?.remove();
         })
         .catch((error) => {
@@ -130,13 +127,13 @@ export function handleStartingLocationSearch() {
 
 // Function to handle search and selection of the destination location
 export function handleDestinationSearch() {
-    performSearch(destinationLocationElement, [])
+    performSearch(getDestInput(), [])
         .then((result) => {
             destinationCoordinates = {
                 lat: parseFloat(result.lat),
                 lon: parseFloat(result.lon),
             };
-            destinationLocationElement.value = result.name;
+            getDestInput().value = result.name;
             document.getElementById("search-results")?.remove();
         })
         .catch((error) => {
@@ -222,8 +219,8 @@ export function closeDistanceFinder() {
     }
     closeSound.play();
     document.getElementById("distanceResult").style.display = "none";
-    startingLocationElement.value = "";
-    destinationLocationElement.value = "";
-    distanceBox.style.display = "none";
+    getStartingInput().value = "";
+    getDestInput().value = "";
+    getDistanceBox().style.display = "none";
     notifySreenReader("Distance finder closed");
 }

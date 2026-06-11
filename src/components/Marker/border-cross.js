@@ -8,7 +8,7 @@ import { notifySreenReader } from '../../utils/accessibility.js';
 import { bordercrossSound } from '../../utils/sounds.js';
 import { isInindiaKashmir } from "../../services/nominatim.js";
 import { osmIds } from '../../services/fetch-place.js';
-import { IndiaFull, kasmir } from '../../services/fetch-india.js';
+import { getIndiaFullCached, getKasmirCached } from '../../services/fetch-india.js';
 import { findborderpoints } from './border-distance.js';
 import { geocodingAPI } from '../../utils/to-km-or-meter.js';
 
@@ -17,7 +17,6 @@ let errorCount = 0;
 let oldName, presentName; // old name, present name for stating border crossing
 let isMarkerStable = true; // for avoid repeated fetch
 let wentFar = 0; //for counting how far went when fetching border
-let Kashmir = kasmir; //for fetching kashmir border
 
 export function checkBorderCrossed(distance) {
   if (this?._placeBorderofCurrentLocation) { //checking if border is present already
@@ -101,18 +100,22 @@ export async function getBorder() {
       // Extract presentName from the data
       presentName = data.features[0].properties;
 
+      const [indiaFullData, kasmirData] = await Promise.all([
+        getIndiaFullCached(),
+        getKasmirCached(),
+      ]);
       // Check if the name is "India" and fetch additional data if true to correct border
       if (data.features[0].properties.name === 'India') {
-        data = IndiaFull;
+        data = indiaFullData;
       }
       if (await isInindiaKashmir(this,presentName)) {
         presentName = { name: 'India', display_name: 'India' };
-        data = IndiaFull;
+        data = indiaFullData;
       }
 
       osmIds.forEach((value) => {
         if (value == presentName.osm_id) {
-          data = turf.difference(data.features[0], Kashmir.features[0]);
+          data = turf.difference(data.features[0], kasmirData.features[0]);
         }
       });
 

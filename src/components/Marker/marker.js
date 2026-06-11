@@ -14,8 +14,12 @@ import { getBorder, checkBorderCrossed } from './border-cross.js';
 import { notifySreenReader } from '../../utils/accessibility.js';
 import { findplaceNamAandData } from '../../services/find-place-name-and-data.js';
 
-var selectedPane = map.createPane('selectedPane');
-selectedPane.style.zIndex = 999;
+function ensureSelectedPane() {
+  if (!map.getPane('selectedPane')) {
+    var p = map.createPane('selectedPane');
+    p.style.zIndex = 999;
+  }
+}
 
 export const Marker = L.CircleMarker.extend({
   options: {
@@ -90,6 +94,7 @@ export const Marker = L.CircleMarker.extend({
     this._placeBorderofCurrentLocation.remove();
     this._placeBorderofCurrentLocation = null; //clearing the previous border to avoid unwanted detection by leafletPip
 
+    ensureSelectedPane();
     this._placeBorderofSelectedLocation = L.geoJson(geoJson,{
             color: 'red', // Border color
             fillColor: 'yellow',
